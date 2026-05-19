@@ -1,4 +1,6 @@
 import os
+from typing import List
+from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 
 load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), ".env"))
@@ -8,6 +10,21 @@ from langchain.agents import create_agent
 from langchain.tools import tool
 from langchain_core.messages import HumanMessage
 from langchain_tavily import TavilySearch
+
+class Source(BaseModel):
+    """ Schema for a source used by the agent"""
+
+    url: str=Field(description= "The URL of the source")
+
+
+class AgentResponse(BaseModel):
+    """Schema for agent response with answer and sources"""
+
+    answer: str = Field(description="Thr agent's answer to the query")
+    sources: List[Source] = Field(
+        default_factory=list, description="List of sources used to generate the answer"
+    )
+
 
 
 
@@ -21,7 +38,7 @@ from langchain_tavily import TavilySearch
 
 llm = ChatAnthropic(model="claude-haiku-4-5-20251001")
 tools = [TavilySearch()]
-agent = create_agent(model=llm, tools=tools)
+agent = create_agent(model=llm, tools=tools, response_format=AgentResponse)
 
 
 def main():
